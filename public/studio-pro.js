@@ -40,10 +40,10 @@
   var ov = document.createElement("section");
   ov.className = "tool-panel sp-overview"; ov.id = "overview";
   ov.setAttribute("data-tool", "overview"); ov.setAttribute("data-title", "All Tools"); ov.setAttribute("data-group", "Workspace"); ov.setAttribute("data-desc", "Everything in one place");
-  var cards = "";
+  var cards = "", tileIdx = 0;
   Array.prototype.slice.call(document.querySelectorAll("[data-tool]")).forEach(function (p) {
     var id = p.getAttribute("data-tool"), badge = p.getAttribute("data-badge");
-    cards += '<button type="button" class="sp-tile" data-go="' + esc(id) + '">' + icon(id) + '<span class="sp-txt"><b>' + esc(p.getAttribute("data-title")) +
+    cards += '<button type="button" class="sp-tile" style="--i:' + (tileIdx++) + '" data-go="' + esc(id) + '">' + icon(id) + '<span class="sp-txt"><b>' + esc(p.getAttribute("data-title")) +
       (badge ? '<span class="sp-tag">' + esc(badge) + "</span>" : "") + "</b><small>" + esc(p.getAttribute("data-desc")) + "</small></span></button>";
   });
   ov.innerHTML = '<span class="pill">Workspace</span><h2>All tools</h2><p class="muted">Pick a tool to get started. Everything runs in your browser, so your files stay on your device.</p><div class="sp-tiles">' + cards + "</div>" +
