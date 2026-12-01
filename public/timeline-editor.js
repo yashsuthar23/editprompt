@@ -33,7 +33,15 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(label, cls, fn, title) { var b = el('button', cls || 'btn ghost', label); b.type = 'button'; if (title) b.title = title; b.addEventListener('click', fn); return b; }
   function download(blob, name) { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 8000); }
-  function progress(pct) { var p = $('tlProgress'); if (!p) return; if (pct == null) { p.hidden = true; return; } p.hidden = false; var v = clamp(Math.round(pct), 0, 100); p.setAttribute('aria-valuenow', v); p.querySelector('.sp-progress-bar').style.width = v + '%'; p.querySelector('.sp-progress-label').textContent = v + '%'; }
+  var progressTimer = 0;
+  function progress(pct) {
+    var p = $('tlProgress'); if (!p) return; clearTimeout(progressTimer);
+    if (pct == null) { p.hidden = true; p.classList.remove('is-done', 'is-leaving'); return; }
+    p.hidden = false; var v = clamp(Math.round(pct), 0, 100); p.setAttribute('aria-valuenow', v); p.querySelector('.sp-progress-bar').style.width = v + '%';
+    p.classList.toggle('is-done', v >= 100); p.querySelector('.sp-progress-label').textContent = v >= 100 ? '✓ Done' : v + '%';
+    if (v >= 100) progressTimer = setTimeout(function () { p.classList.add('is-leaving'); progressTimer = setTimeout(function () { p.hidden = true; p.classList.remove('is-done', 'is-leaving'); }, 450); }, 2500);
+    else p.classList.remove('is-leaving');
+  }
   function once(target, ok, bad, ms) {
     return new Promise(function (resolve, reject) {
       var t = setTimeout(function () { cleanup(); reject(new Error('timed out')); }, ms || 20000);

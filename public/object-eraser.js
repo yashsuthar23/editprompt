@@ -21,7 +21,16 @@
   var num = function (v, d) { var n = Number(v); return isFinite(n) ? n : (d || 0); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   function say(m, kind) { var e = $('objStatus'); if (e) { e.textContent = m; e.setAttribute('data-kind', kind || ''); } }
-  function prog(p) { var el = $('objProgress'); if (!el) return; if (p == null) { el.hidden = true; return; } el.hidden = false; var v = clamp(Math.round(p), 0, 100); el.setAttribute('aria-valuenow', v); el.querySelector('.sp-progress-bar').style.width = v + '%'; el.querySelector('.sp-progress-label').textContent = v + '%'; }
+  var progTimer = 0;
+  function prog(p) {
+    var el = $('objProgress'); if (!el) return; clearTimeout(progTimer);
+    if (p == null) { el.hidden = true; el.classList.remove('is-done'); return; }
+    el.hidden = false; var v = clamp(Math.round(p), 0, 100); el.setAttribute('aria-valuenow', v); el.querySelector('.sp-progress-bar').style.width = v + '%';
+    el.classList.toggle('is-done', v >= 100); el.querySelector('.sp-progress-label').textContent = v >= 100 ? '✓ Done' : v + '%';
+    // finished: leave "Done" visible for a moment, then hide the bar so it does not linger at 100%
+    if (v >= 100) progTimer = setTimeout(function () { el.classList.add('is-leaving'); progTimer = setTimeout(function () { el.hidden = true; el.classList.remove('is-done', 'is-leaving'); }, 450); }, 1800);
+    else el.classList.remove('is-leaving');
+  }
   function creep(from, to) { var v = from; prog(v); var t = setInterval(function () { v += (to - v) * 0.045; prog(v); }, 300); return function () { clearInterval(t); }; }
   function download(blob, name) { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 8000); }
 

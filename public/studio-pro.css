@@ -776,3 +776,10 @@ body #object-remover .er-stage canvas { display: block; min-height: 0; border-ra
   .er-viewport { border-radius: 14px; max-height: 78vh; scrollbar-gutter: auto; }
   .er-zoombar .btn, .er-zoombar .ve-ico { min-height: 44px; min-width: 44px; }
 }
+
+/* progress bar: "Done" state, then fades away instead of lingering at 100% */
+.sp-progress { transition: opacity .45s ease, transform .45s ease; }
+.sp-progress.is-leaving { opacity: 0; transform: translateY(-4px); }
+.sp-progress.is-done .sp-progress-bar { background: linear-gradient(90deg, #2fbf71, #5fe39b); animation: none; }
+.sp-progress.is-done .sp-progress-label { color: #2fbf71; min-width: 64px; }
+@media (prefers-reduced-motion: reduce) { .sp-progress { transition: none; } }

@@ -12,7 +12,18 @@
   const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
 
   // ---- Progress bar helpers (0 -> 100%) ----
-  const prog = (id, pct, label) => { const el = $(id); if (!el) return; if (pct == null) { el.hidden = true; return; } el.hidden = false; const v = Math.max(0, Math.min(100, Math.round(pct))); el.setAttribute('aria-valuenow', v); const b = el.querySelector('.sp-progress-bar'); if (b) b.style.width = v + '%'; const l = el.querySelector('.sp-progress-label'); if (l) l.textContent = v + '%'; };
+  const progTimers = {};
+  const prog = (id, pct, label) => {
+    const el = $(id); if (!el) return; clearTimeout(progTimers[id]);
+    if (pct == null) { el.hidden = true; el.classList.remove('is-done', 'is-leaving'); return; }
+    el.hidden = false; const v = Math.max(0, Math.min(100, Math.round(pct))); el.setAttribute('aria-valuenow', v);
+    const b = el.querySelector('.sp-progress-bar'); if (b) b.style.width = v + '%';
+    const l = el.querySelector('.sp-progress-label'); if (l) l.textContent = v >= 100 ? '✓ Done' : v + '%';
+    el.classList.toggle('is-done', v >= 100);
+    // after finishing, show "Done" briefly and hide the bar instead of leaving it at 100%
+    if (v >= 100) progTimers[id] = setTimeout(() => { el.classList.add('is-leaving'); progTimers[id] = setTimeout(() => { el.hidden = true; el.classList.remove('is-done', 'is-leaving'); }, 450); }, 1800);
+    else el.classList.remove('is-leaving');
+  };
   const creep = (id, from, to) => { let v = from; prog(id, v); const t = setInterval(() => { v += (to - v) * 0.06; prog(id, v); }, 250); return () => clearInterval(t); };
 
   // Background removal: IMG.LY AI model (browser-side) with automatic fallback to a built-in colour-based remover.
